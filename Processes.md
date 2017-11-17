@@ -1,1 +1,0 @@
-Contiki의 code는 2개의 context에서 동작한다:cooperative, preemptive. Coorperative code는 다른 cooperative code에 대해 순차적으로 실행된다. Preemptive code는 이
