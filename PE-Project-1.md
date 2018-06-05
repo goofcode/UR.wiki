@@ -10,6 +10,7 @@
   
 ---
 ## Makefile
+null rdc, null mac, framer_nullmac(null mac을 사용하기 위해서는 필수인듯, 설정하지 않으면 패킷이 transmit되지 않음)
 ```make
 all: sender receiver
 
@@ -28,6 +29,20 @@ include $(CONTIKI)/Makefile.include
 #define NETSTACK_CONF_FRAMER framer_nullmac
 ```
 
+## project-setting.h
+```C
+// settings for packet
+#define MAX_PKT_NUM 1000
+#define PKT_SIZE 10
+
+// settings for sender
+#define TX_DELAY_SEC 0
+
+// settings for receiver
+#define EXPECTED_TX_DURATION_SEC 10
+
+```
+
 ## sender.c
   - 원활한 실험을 위해 sender는 5초의 delay 후에 패킷을 보내기 시작.
   - while loop을 쉬지 않고 수행할 경우, 프로세스가 재시작되는 문제가 있음. while loop 내에 PROCESS_PAUSE() 추가.
@@ -36,7 +51,7 @@ include $(CONTIKI)/Makefile.include
 ```C
 #include "contiki.h"
 #include "net/rime/rime.h"
-#include "project1.h"
+#include "project-setting.h"
 
 #include <stdio.h> /* For printf() */
 
@@ -58,7 +73,7 @@ PROCESS_THREAD(project_1_sender, ev, data)
   static uint8_t payload[PKT_SIZE] = {0,};
   static int count = 0;
   static struct etimer et;
-  static clock_time_t start, end;
+  static clock_time_t begin_time, end_time;
 
   PROCESS_EXITHANDLER(broadcast_close(&broadcast));
   PROCESS_BEGIN();
@@ -69,7 +84,8 @@ PROCESS_THREAD(project_1_sender, ev, data)
 
   broadcast_open(&broadcast, 129, &broadcast_call);
 
-  start = clock_time();
+  printf("Start sending...\n");
+  begin_time = clock_time();
 
   while (count < MAX_PKT_NUM){
 
@@ -78,17 +94,18 @@ PROCESS_THREAD(project_1_sender, ev, data)
 
     count++;
 
+#if TX_DELAY_SEC == 0
     PROCESS_PAUSE();
-
-#if TX_DELAY_SEC != 0
+#else
     etimer_set(&et, TX_DELAY_SEC * CLOCK_SECOND);
     PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&et));
 #endif
   }
 
-  end = clock_time();
+  end_time = clock_time();
 
-  printf("%d packets (length: %u) sent in %u clock (CLOCK_SECOND: %lu)\n", count, PKT_SIZE, end-start, CLOCK_SECOND);
+  printf("%d packets (length: %d bytes) sent in %lu clock (CLOCK_SECOND: %lu)\n", 
+    count, PKT_SIZE, end_time-begin_time, CLOCK_SECOND);
 
   PROCESS_END();
 }
