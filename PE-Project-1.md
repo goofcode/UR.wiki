@@ -117,7 +117,7 @@ PROCESS_THREAD(project_1_sender, ev, data)
 
 ```
 
-## receiver
+## receiver.c
   - 일정 시간 동안 기다린 뒤 결과를 출력
 ```C
 #include "contiki.h"
