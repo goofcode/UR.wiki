@@ -1,4 +1,4 @@
-### Requirement
+### Requirements
  - 실제 실험과 simulation 모두 진행
  - stack을 최대한 간단하게 만들어 실험할 것
  - Null MAC과 CSMA 두 방식에 대해 모두 실험할 것
@@ -46,14 +46,19 @@ include $(CONTIKI)/Makefile.include
 ## sender.c
   - 원활한 실험을 위해 sender는 5초의 delay 후에 패킷을 보내기 시작.
   - while loop을 쉬지 않고 수행할 경우, 프로세스가 재시작되는 문제가 있음. while loop 내에 PROCESS_PAUSE() 추가.
-  - floating point 미지원으로 초당 패킷 수를 내부적으로 계산 불가. 시작, 끝 clock과 CLOCK_SECOND를 마지막에 출력.
-
+  - printf %ㄹ 출력 안 됨...
 ```C
 #include "contiki.h"
 #include "net/rime/rime.h"
-#include "project-setting.h"
 
 #include <stdio.h> /* For printf() */
+
+#define MAX_PKT_NUM 1000
+#define PKT_SIZE 117
+#define CHANNEL_NUM 129
+
+#define TX_DELAY 0
+#define WAIT_RX_DELAY 5
 
 /*---------------------------------------------------------------------------*/
 PROCESS(project_1_sender, "sender process");
@@ -65,7 +70,7 @@ broadcast_recv(struct broadcast_conn *c, const linkaddr_t *from)
 {
   /* do nothing */
 }
-static const struct broadcast_callbacks broadcast_call = {broadcast_recv};
+static const struct broadcast_callbacks recv_callbacks = {broadcast_recv};
 static struct broadcast_conn broadcast;
 
 PROCESS_THREAD(project_1_sender, ev, data)
@@ -78,11 +83,11 @@ PROCESS_THREAD(project_1_sender, ev, data)
   PROCESS_EXITHANDLER(broadcast_close(&broadcast));
   PROCESS_BEGIN();
 
-  printf("Wait for receiver\n");
-  etimer_set(&et, 5 * CLOCK_SECOND);
+  printf("Wait for receiver to start\n");
+  etimer_set(&et, WAIT_RX_DELAY * CLOCK_SECOND);
   PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&et));
 
-  broadcast_open(&broadcast, 129, &broadcast_call);
+  broadcast_open(&broadcast, CHANNEL_NUM, &recv_callbacks);
 
   printf("Start sending...\n");
   begin_time = clock_time();
@@ -94,24 +99,74 @@ PROCESS_THREAD(project_1_sender, ev, data)
 
     count++;
 
-#if TX_DELAY_SEC == 0
+#if TX_DELAY == 0
     PROCESS_PAUSE();
 #else
-    etimer_set(&et, TX_DELAY_SEC * CLOCK_SECOND);
+    etimer_set(&et, TX_DELAY_SEC);
     PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&et));
 #endif
   }
 
   end_time = clock_time();
 
-  printf("%d packets (length: %d bytes) sent in %lu clock (CLOCK_SECOND: %lu)\n", 
+  printf("%d packets (length: %d bytes) sent in %lu clocks (CLOCK_SECOND: %lu)\n", 
     count, PKT_SIZE, end_time-begin_time, CLOCK_SECOND);
 
   PROCESS_END();
 }
+
 ```
 
 ## receiver
+  - 일정 시간 동안 기다린 뒤 결과를 출력
+```C
+#include "contiki.h"
+#include "net/rime/rime.h"
 
-## 1. one-to-one without tx delay
+#include <stdio.h> /* For printf() */
+
+#define CHANNEL_NUM 129
+
+#define EXPECTED_TX_DURATION 30
+
+/*---------------------------------------------------------------------------*/
+PROCESS(project_1_receiver, "receiver process");
+AUTOSTART_PROCESSES(&project_1_receiver);
+/*---------------------------------------------------------------------------*/
+
+static int count = 0;
+static clock_time_t begin_time, end_time;
+
+static void
+broadcast_recv(struct broadcast_conn *c, const linkaddr_t *from)
+{
+  // if this is first packet
+  if(count == 0) 
+    begin_time = clock_time(); 
+  
+  end_time = clock_time();
+
+  count++;
+}
+static const struct broadcast_callbacks recv_callbacks = {broadcast_recv};
+static struct broadcast_conn broadcast;
+
+PROCESS_THREAD(project_1_receiver, ev, data)
+{
+  static struct etimer et;
+
+  PROCESS_EXITHANDLER(broadcast_close(&broadcast);)
+  PROCESS_BEGIN();
+
+  broadcast_open(&broadcast, CHANNEL_NUM, &recv_callbacks);
+
+  etimer_set(&et, EXPECTED_TX_DURATION * CLOCK_SECOND);
+  PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&et));
+
+  printf("%d packets received in %lu (CLOCK_SECOND: %lu) \n", 
+    count, end_time-begin_time, CLOCK_SECOND);
+
+  PROCESS_END();
+}
+```
 
