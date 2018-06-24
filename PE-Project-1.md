@@ -1,4 +1,4 @@
-### Prerequisite
+### Requirement
  - 실제 실험과 simulation 모두 진행
  - stack을 최대한 간단하게 만들어 실험할 것
  - Null MAC과 CSMA 두 방식에 대해 모두 실험할 것
