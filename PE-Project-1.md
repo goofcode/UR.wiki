@@ -170,10 +170,10 @@ PROCESS_THREAD(project_1_receiver, ev, data)
 }
 ```
 
-## ???
+## ??
  simulation
   - nullmac 125 까지밖에 ??
-  - csma datalen이 size로 넘겨준 값보다 크게 받아진다?
   - delay가 있을 때 항상 정확히 delay 만큼의 시간이 걸림. clock 단위로 delay를 줄 수 있어서 더 작은 범위는 실험해보지 못함
 
-
+## fix
+  - tx power 조절
