@@ -1,7 +1,41 @@
-tx power를 조절
+### Requirements
+* duty cycling 유무에 따른 속도 측정
+  * 있다면 주기에 따른 속도
+
+* auto ACK (h/w ACK) 유무에 따른 속도 측정
+
+## 
+* 설정(project-conf.h)만 변경하여 project 1 과 동일한 코드 사용
 
 ```C
-NETSTACK_RADIO.set_value(RADIO_PARAM_TXPOWER, -25);      // set
-NETSTACK_RADIO.get_value(RADIO_PARAM_TXPOWER, &result);  // get
+#define __CSMA__
+#define __DUTY_CYCLE__
+#define __DC_CHECK_RATE__
+#define __AUTO_ACK__
+
+// mac protocol
+#undef NETSTACK_CONF_MAC
+#ifdef __CSMA_TEST__
+#define NETSTACK_CONF_MAC       csma_driver
+#else
+#define NETSTACK_CONF_MAC       nullmac_driver
+#endif
+
+// duty cycling
+#undef NETSTACK_CONF_RDC
+#ifdef __DUTY_CYCLE__
+#define NETSTACK_CONF_RDC_CHANNEL_CHECK_RATE __DC_CHECK_RATE__
+#else
+#define NETSTACK_CONF_RDC       nullrdc_driver
+#endif
+
+// auto ACK
+#undef CC2420_CONF_AUTOACK
+#ifdef __AUTO_ACK__
+#define CC2420_CONF_AUTOACK 1
+#else
+#define CC2420_CONF_AUTOACK 0
+#endif
 ```
 
+## Results
