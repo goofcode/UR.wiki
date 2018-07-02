@@ -170,10 +170,13 @@ PROCESS_THREAD(project_1_receiver, ev, data)
 }
 ```
 
-## ??
- simulation
-  - nullmac 125 까지밖에 ??
-  - delay가 있을 때 항상 정확히 delay 만큼의 시간이 걸림. clock 단위로 delay를 줄 수 있어서 더 작은 범위는 실험해보지 못함
+## Result
+  - 전반적으로 null mac에 비해 csma에서 더 낮은 throughput 관찰
+  - 2대의 transmitter(sender)를 둔 경우
+    - null mac의 throughput은 큰 경향성 없이 날뛰지만, csma의 경우에는 안정적으로 보임
+    - csma에서 더 많은 packet이 수신 성공
 
-## fix
-  - tx power 조절
+## 알게된 것
+  - 너무 가까우면 신호를 못 받는다.. 조금 떨어뜨려 보거나 tx power 를 조절해 보자
+    - tx power 를 조절해도 최소 50~60cm 정도는 떨어뜨려야 하는 듯
+    - 중간에 장애물이 있어도 잘 안 받아지니 주의하자
