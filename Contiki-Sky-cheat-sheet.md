@@ -1,3 +1,17 @@
+## build
+```bash
+make example                # basic compilation
+make example.upload         # compilation + upload
+make login                  # serial login
+make savetarget             # save current target
+
+make example.upload login   # at once
+
+# options
+MOTES=/dev/tty...           # designate mote device
+TARGET=sky                  # designate target device
+```
+
 ## tx power 조절
 
 ```C
