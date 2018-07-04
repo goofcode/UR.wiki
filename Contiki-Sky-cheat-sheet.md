@@ -10,6 +10,7 @@ make example.upload login   # at once
 # options
 MOTES=/dev/tty...           # designate mote device
 TARGET=sky                  # designate target device
+DEFINES=MYTRACE,MYVALUE=4711 # make defines
 ```
 
 ## tx power 조절
