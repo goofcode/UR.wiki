@@ -1,3 +1,4 @@
+### Requirements
 * packet size, header size 이상한 것 확인
 * channel 확인
 * 2:1에서 sender 너무 빠르게 끝나는 것
