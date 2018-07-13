@@ -8,3 +8,8 @@
   * CSMA 구현 문제?
 * 그래프 그릴 때, 패킷 수로 나눠서 따라서 다시 그리기
 * duty cycle rate에 따른 속도 그래프
+* PER이 너무 낮은 것
+  * sender 측 send call의 return값을 확인 (1 or 0)
+  * sender 측 auto-ACK이 켜져 있는지 확인
+  * auto-ACK이 켜져 있다면 ACK 값을 확인 (1 or 0)
+  * **send 사이사이에 delay(~5ms) 넣어보기**
