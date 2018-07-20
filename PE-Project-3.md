@@ -13,3 +13,8 @@
   * sender 측 auto-ACK이 켜져 있는지 확인
   * auto-ACK이 켜져 있다면 ACK 값을 확인 (1 or 0)
   * **send 사이사이에 delay(~5ms) 넣어보기**
+
+## header sizes?
+* chameleon: 4 bytes (2: channel#, 2: sender addr(broadcast))
+* contikimac-framer:
+
