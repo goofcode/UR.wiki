@@ -16,5 +16,9 @@
 
 ## header sizes?
 * chameleon: 4 bytes (2: channel#, 2: sender addr(broadcast))
-* contikimac-framer:
+* contikimac-framer: 2 bytes (id, len)
+* 802.15.4-framer: 9 bytes
 
+* **total: 15 + 2(checksum) bytes**
+
+## 
