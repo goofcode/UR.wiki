@@ -18,7 +18,15 @@
 * chameleon: 4 bytes (2: channel#, 2: sender addr(broadcast))
 * contikimac-framer: 2 bytes (id, len)
 * 802.15.4-framer: 9 bytes
-
 * **total: 15 + 2(checksum) bytes**
 
-## 
+## PER이 너무 낮은 것
+* sender의 문제
+* cc2420: TX_COLLISION (800번의 loop: LOOP_20_SYMBOLS 동안 channel 확인, 실패) --> cca threshold 조절
+* csma: neighbor queue full, packet drop --> delay 실험
+
+
+## 확인할 수 있었던 것들
+* 기본 CCA threshold = -90
+* 기본 CSMA max backoff = 5, max retries = 7
+
